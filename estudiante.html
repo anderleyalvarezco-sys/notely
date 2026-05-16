@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notely - Panel Estudiante</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* === DISEÑO Y VARIABLES === */
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --sidebar-color: #0f172a;
+            --vip-gold: #f59e0b;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --ai-purple: #8b5cf6;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Inter', system-ui, sans-serif; 
+            display: flex; 
+            flex-direction: row;
+            height: 100vh; 
+            background: var(--bg-gradient); 
+            color: #1e293b; 
+        }
+
+        /* === BARRA LATERAL (ESCRITORIO) === */
+        .sidebar { 
+            width: 280px; 
+            background-color: var(--sidebar-color); 
+            color: white; 
+            padding: 30px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            box-shadow: 10px 0 30px rgba(0,0,0,0.1); 
+            z-index: 100; 
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 { 
+            font-family: 'Poppins', sans-serif;
+            font-size: 26px; 
+            margin-top: 0; 
+            margin-bottom: 40px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 20px;
+        }
+
+        .logo-sidebar { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .sidebar a { 
+            color: #94a3b8; 
+            text-decoration: none; 
+            padding: 14px 18px; 
+            margin: 5px 0; 
+            border-radius: 12px; 
+            transition: all 0.2s ease; 
+            cursor: pointer; 
+            font-weight: 500; 
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar a:hover { 
+            background-color: rgba(255,255,255,0.08); 
+            color: white; 
+            transform: translateX(8px);
+        }
+
+        .sidebar a.active { 
+            background-color: rgba(79, 70, 229, 0.15); 
+            color: #818cf8; 
+            font-weight: 600;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* En escritorio mostramos texto al lado del emoji */
+        .sidebar a span { display: inline; }
+
+        .btn-vip { 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; 
+            color: white !important; 
+            font-weight: bold; 
+            margin-top: auto !important; 
+            justify-content: center;
+            text-align: center; 
+            border: none;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        /* === ÁREA PRINCIPAL === */
+        .content { 
+            flex: 1; 
+            padding: 40px 60px; 
+            overflow-y: auto; 
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+        }
+
+        header h1 { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif;
+            font-size: 32px; 
+            font-weight: 700;
+            color: #0f172a; 
+        }
+
+        .btn-logout { 
+            background: white; 
+            color: #ef4444; 
+            border: 1px solid #fee2e2; 
+            padding: 10px 22px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 600; 
+        }
+
+        /* VISTAS */
+        .vista { display: none; } 
+        .vista.activa { display: block; }
+
+        /* COMPONENTES */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; margin-top: 15px; }
+        
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: var(--card-shadow); 
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .btn-action { 
+            margin-top: 15px; 
+            width: 100%; 
+            padding: 14px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600; 
+        }
+        
+        .sello-garantia { position: absolute; top: 20px; right: 20px; background: #fef3c7; color: #b45309; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #fde68a; }
+        .paywall { text-align: center; padding: 50px 30px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; border-radius: 20px; margin-top: 20px; }
+        .input-calc { width: 100%; padding: 14px; margin: 10px 0; box-sizing: border-box; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 15px; }
+
+        /* BUSCADOR COMERCIAL */
+        .seccion-buscador-premium {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 35px;
+            border: 1px solid #e2e8f0;
+        }
+        .contenedor-inputs-busca { display: flex; gap: 15px; }
+        .barra-busqueda { flex: 1; padding: 16px 20px; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 16px; outline: none; }
+        .btn-busca-mentor { background: var(--sidebar-color); color: white; border: none; padding: 0 30px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+
+        .tarjeta-mentor-ad {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px solid #f59e0b;
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 30px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            gap: 15px;
+        }
+
+        /* CHATBOT FLOTANTE */
+        .chatbot-container { position: fixed; bottom: 30px; right: 30px; z-index: 2000; }
+        .chatbot-boton { width: 60px; height: 60px; background: linear-gradient(135deg, var(--ai-purple) 0%, var(--primary) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; cursor: pointer; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); }
+        .chatbot-ventana { position: absolute; bottom: 80px; right: 0; width: 340px; height: 450px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: none; flex-direction: column; overflow: hidden; border: 1px solid #e2e8f0; }
+        .chatbot-header { background: var(--sidebar-color); color: white; padding: 15px 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+        .chatbot-mensajes { flex: 1; padding: 15px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; }
+        .chat-msg { padding: 10px 14px; border-radius: 14px; font-size: 14px; max-width: 80%; }
+        .chat-msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .chat-msg.bot { background: white; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #e2e8f0; }
+        .chatbot-input { padding: 12px; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; }
+        .chatbot-input input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; }
+        .chatbot-input button { background: var(--ai-purple); color: white; border: none; padding: 0 15px; border-radius: 8px; cursor: pointer; }
+
+        footer { margin-top: 40px; padding: 20px 0; text-align: center; font-size: 14px; color: #94a3b8; border-top: 1px solid #e2e8f0;}
+        footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        /* === RESPONSIVO PARA CELULARES === */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+
+            .sidebar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 75px;
+                flex-direction: row;
+                justify-content: space-around;
+                align-items: center;
+                padding: 0 5px;
+                background-color: var(--sidebar-color);
+                box-shadow: 0 -8px 25px rgba(0,0,0,0.2);
+                border-radius: 20px 20px 0 0;
+            }
+
+            .sidebar h2 { display: none; }
+            .sidebar a span { display: none; } /* Oculta texto en móvil, deja solo emojis */
+
+            .sidebar a {
+                padding: 12px;
+                margin: 0;
+                font-size: 24px;
+                flex: 1;
+                text-align: center;
+                justify-content: center;
+            }
+
+            .sidebar a.active {
+                background-color: transparent;
+                color: var(--primary);
+                border-left: none;
+                transform: scale(1.2);
+            }
+
+            .btn-vip {
+                background: var(--vip-gold) !important;
+                margin-top: 0 !important;
+                max-width: 45px;
+                height: 45px;
+                border-radius: 50% !important;
+                font-size: 20px !important;
+                padding: 0 !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .content { padding: 20px 20px 100px 20px; }
+            header h1 { font-size: 24px; }
+            .contenedor-inputs-busca { flex-direction: column; }
+            .btn-busca-mentor { padding: 15px; width: 100%; }
+            .tarjeta-mentor-ad { flex-direction: column; align-items: flex-start; padding: 18px; }
+            .tarjeta-mentor-ad .btn-action { width: 100%; }
+            .chatbot-container { bottom: 90px; right: 20px; }
+            .chatbot-ventana { width: calc(100vw - 40px); right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Notely</h2>
+        
+        <a href="javascript:void(0)" onclick="cambiarVista('inicio')" id="nav-inicio" class="active">🏠 <span>Inicio</span></a>
+        <a href="javascript:void(0)" onclick="cambiarVista('apuntes')" id="nav-apuntes">📝 <span>Apuntes</span></a>
+        <a href="javascript:void(0)" onclick="cambiarVista('calculadora')" id="nav-calculadora">🧮 <span>Notas</span></a>
+        <a href="javascript:void(0)" onclick="cambiarVista('historicos')" id="nav-historicos">📁 <span>Históricos VIP</span></a>
+        <a href="javascript:void(0)" onclick="cambiarVista('insights')" id="nav-insights">📊 <span>Insights</span></a>
+        <a href="javascript:void(0)" onclick="simularPagoVIP()" class="btn-vip" id="btn-comprar-vip">👑 <span>VIP</span></a>
+    </div>
+  
+    <div class="content">
+        <header>
+            <h1 id="titulo-seccion">Inicio</h1>
+            <div>
+                <span id="badge-cuenta" style="background:#e2e8f0; padding:8px 16px; border-radius:20px; font-size:13px; font-weight:bold; margin-right:10px; color:#475569;">Básico</span>
+                <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
+            </div>
+        </header>
+        
+        <main id="vista-inicio" class="vista activa">
+            <div class="card" style="border-top: 4px solid var(--vip-gold);">
+                <h2 style="margin-top:0; color:var(--primary);">¡Te damos la bienvenida a Notely! 👋</h2>
+                <p style="color:#475569; line-height:1.6; font-size: 16px;">Tu ecosistema de estudio inteligente. Accede a apuntes colaborativos o potencia tu semestre con herramientas premium.</p>
+                <button class="btn-action" style="width: auto; padding: 10px 25px;" onclick="cambiarVista('apuntes')">Explorar Material</button>
+            </div>
+        </main>
+
+        <main id="vista-apuntes" class="vista">
+            <div class="seccion-buscador-premium">
+                <h3 style="margin-top: 0; margin-bottom: 12px; font-size: 17px;">🔍 Buscador de Mentores Patrocinados</h3>
+                <div class="contenedor-inputs-busca">
+                    <input type="text" id="inputBusquedaComercial" class="barra-busqueda" placeholder="Ingresa la materia (Ej: Cálculo, Física)..." oninput="procesarBusquedaComercial()">
+                    <button class="btn-busca-mentor" onclick="procesarBusquedaComercial()">Buscar</button>
+                </div>
+            </div>
+
+            <h2>Banco de Apuntes 🧠</h2>
+            <div class="grid" id="contenedor-comunidad"></div>
+        </main>
+
+        <main id="vista-calculadora" class="vista">
+            <h2>Plan de Seguimiento de Materias 🧮</h2>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <div class="card" style="flex: 1; min-width: 280px; border-top: 4px solid #10b981;">
+                    <h3 style="margin-top:0;">Añadir Materia</h3>
+                    <input type="text" id="calc-nombre" placeholder="Materia" class="input-calc">
+                    <input type="number" id="calc-acumulado" placeholder="Nota actual" class="input-calc" step="0.1">
+                    <input type="number" id="calc-porc-acumulado" placeholder="% evaluado" class="input-calc">
+                    <div id="contenedor-actividades-futuras">
+                        <div style="display:flex; gap:10px; margin-bottom:5px;">
+                            <input type="text" placeholder="Actividad" class="input-calc fut-nombre" style="flex:2;">
+                            <input type="number" placeholder="%" class="input-calc fut-porc" style="flex:1;">
+                        </div>
+                    </div>
+                    <button onclick="agregarFilaActividad()" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:10px; border-radius:8px; cursor:pointer; width:100%; font-weight:600;">+ Otra actividad</button>
+                    <button class="btn-action" style="background:#10b981; margin-top:20px;" onclick="crearPlanSeguimiento()">Calcular y Guardar</button>
+                </div>
+
+                <div class="card" style="flex: 1.5; min-width: 280px; border-top: 4px solid #8b5cf6;">
+                    <h3 style="margin-top:0;">Tus Materias Monitoreadas</h3>
+                    <div id="lista-materias-seguimiento"></div>
+                </div>
+            </div>
+        </main>
+
+        <main id="vista-historicos" class="vista"><div id="contenido-historicos"></div></main>
+        <main id="vista-insights" class="vista"><div id="contenido-insights"></div></main>
+
+        <footer>
+            Soporte: <a href="mailto:ANDERLEY.ALVAREZCO@amigo.edu.co">ANDERLEY.ALVAREZCO@amigo.edu.co</a>
+        </footer>
+    </div>
+
+    <div class="chatbot-container">
+        <div class="chatbot-boton" onclick="toggleChatbot()">💬</div>
+        <div class="chatbot-ventana" id="boxChatbot">
+            <div class="chatbot-header">
+                <span>Soporte Notely AI ⚡</span>
+                <button onclick="toggleChatbot()" style="background:none; border:none; color:white; font-size:22px; cursor:pointer;">×</button>
+            </div>
+            <div class="chatbot-mensajes" id="cuerpoMensajesChat">
+                <div class="chat-msg bot">¡Hola! ¿Dudas sobre tus materias o necesitas mentoría premium? Escríbeme.</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="inputTextoChat" placeholder="Escribe..." onkeypress="if(event.key === 'Enter') enviarMensajeServidor()">
+                <button onclick="enviarMensajeServidor()">👉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let esVIP = localStorage.getItem('estudianteVIP') === 'true';
+        const URL_WEBHOOK_ANALYTICS = "https://discord.com/api/webhooks/1505057978657669232/E3Q_zr11eMB5CVlizFaIV7f7MpVZJ2uNDWYE6sEp9w7GiJEFiIvLihfKQiidIZj1fHML"; 
+
+        function registrarClickAnalytics(nombreEvento, metadata = {}) {
+            console.log(`[ANALYTICS] ${nombreEvento}`, metadata);
+            if(URL_WEBHOOK_ANALYTICS && URL_WEBHOOK_ANALYTICS !== "TU_URL_DE_WEBHOOK_AQUÍ") {
+                fetch(URL_WEBHOOK_ANALYTICS, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        content: `📊 **Métrica**: ${nombreEvento}\nFecha: ${new Date().toLocaleString()}\nDetalles: ${JSON.stringify(metadata)}`
+                    })
+                }).catch(e => console.log(e));
+            }
+        }
+
+        function cambiarVista(vista) {
+            // Ocultar todas de forma segura
+            document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            
+            // Mostrar la correcta
+            const targetVista = document.getElementById('vista-' + vista);
+            const targetNav = document.getElementById('nav-' + vista);
+            
+            if(targetVista) targetVista.classList.add('activa');
+            if(targetNav) targetNav.classList.add('active');
+            
+            const titulos = { 'inicio': 'Inicio', 'apuntes': 'Banco de Apuntes', 'calculadora': 'Plan de Seguimiento', 'historicos': 'Exámenes Históricos VIP', 'insights': 'Insights de Cátedra' };
+            if(document.getElementById('titulo-seccion')) {
+                document.getElementById('titulo-seccion').innerText = titulos[vista] || 'Panel';
+            }
+            
+            registrarClickAnalytics("Navegación Vista", { vista: vista });
+
+            if(vista === 'apuntes') cargarApuntesComunidad();
+            if(vista === 'calculadora') renderMateriasSeguimiento();
+            if(vista === 'historicos' || vista === 'insights') verificarAccesoVIP(vista);
+        }
+
+        function procesarBusquedaComercial() {
+            const criterio = document.getElementById('inputBusquedaComercial').value.toLowerCase().trim();
+            if(criterio.length > 2) {
+                registrarClickAnalytics("Búsqueda Mentor", { palabra: criterio });
+            }
+            cargarApuntesComunidad(criterio);
+        }
+
+        function cargarApuntesComunidad(filtro = '') {
+            const cont = document.getElementById('contenedor-comunidad');
+            if(!cont) return;
+            cont.innerHTML = '';
+            
+            if (filtro !== '') {
+                cont.innerHTML += `
+                    <div class="tarjeta-mentor-ad">
+                        <div>
+                            <span style="background:#ea580c; color:white; font-size:11px; font-weight:bold; padding:3px 8px; border-radius:6px; display:inline-block; margin-bottom:6px;">⭐ MENTOR DESTACADO (PATROCINADO)</span>
+                            <h3 style="margin:0; color:#0f172a; font-size:17px;">Ing. Carlos Mendoza</h3>
+                            <p style="margin:5px 0 0 0; font-size:14px; color:#475569;">Clases personalizadas inmediatas para <strong>"${filtro}"</strong>.</p>
+                        </div>
+                        <button class="btn-action" style="width:auto; margin:0; background:#f59e0b; color:#1e293b; font-weight:700;" onclick="conectarConMentorPatrocinado('${filtro}')">Solicitar Clase</button>
+                    </div>`;
+            }
+            
+            const apuntes = [
+                {titulo: "Resumen Álgebra Lineal", materia: "Matemáticas", mentor: "Juan Perez", verificado: true},
+                {titulo: "Fórmulas de Física", materia: "Física Mecánica", mentor: "Ana Gómez", verificado: false}
+            ];
+            
+            apuntes.forEach(a => {
+                if (filtro !== '' && !a.titulo.toLowerCase().includes(filtro) && !a.materia.toLowerCase().includes(filtro)) return;
+
+                const sello = a.verificado ? `<div class="sello-garantia">⭐ AVALADO</div>` : '';
+                let boton = `<button class="btn-action" onclick="alert('Descarga iniciada')">Descargar Gratis</button>`;
+                if(a.verificado) {
+                    boton = esVIP ? `<button class="btn-action" style="background:var(--vip-gold); color:#1e293b;" onclick="alert('Descargando VIP...')">⚡ Descargar Contenido VIP</button>` : `<button class="btn-action" style="background:#94a3b8;" onclick="alert('Requiere Plan VIP.')">🔒 Solo VIP</button>`;
+                }
+                cont.innerHTML += `<div class="card" style="border-top:4px solid var(--primary);">${sello}<h3 style="margin-top:0; padding-right:80px; font-size:18px;">${a.titulo}</h3><p style="margin:5px 0; color:#475569;">Materia: ${a.materia}</p>${boton}</div>`;
+            });
+        }
+
+        function conectarConMentorPatrocinado(materia) {
+            registrarClickAnalytics("Click Mentor Premium", { materia: materia });
+            alert('Conectando vía canal prioritario de WhatsApp con el Mentor Destacado...');
+        }
+
+        function simularPagoVIP() {
+            registrarClickAnalytics("Click Botón Pagar VIP", { status: esVIP });
+            alert("¡Transacción Exitosa! Bienvenido al club VIP.");
+            localStorage.setItem('estudianteVIP', 'true');
+            esVIP = true;
+            ajustarInterfazVIP();
+            cambiarVista('inicio');
+        }
+
+        function ajustarInterfazVIP() {
+            if(document.getElementById('badge-cuenta')) {
+                document.getElementById('badge-cuenta').innerText = "VIP 👑";
+                document.getElementById('badge-cuenta').style.background = "var(--vip-gold)";
+                document.getElementById('badge-cuenta').style.color = "#1e293b";
+            }
+            if(document.getElementById('btn-comprar-vip')) {
+                document.getElementById('btn-comprar-vip').style.display = "none";
+            }
+        }
+
+        function verificarAccesoVIP(vista) {
+            const contenedor = document.getElementById('contenido-' + vista);
+            if(!contenedor) return;
+            if (!esVIP) {
+                contenedor.innerHTML = `
+                    <div class="paywall">
+                        <h3 style="color:var(--vip-gold); font-size:1.6rem; margin-top:0;">👑 Sección Exclusiva VIP</h3>
+                        <p style="color:#cbd5e1; margin-bottom:25px;">Desbloquea exámenes reales de semestres anteriores y tips analíticos sobre docentes.</p>
+                        <button class="btn-action" style="background:var(--vip-gold); color:#1e293b; width:auto; padding:15px 35px;" onclick="simularPagoVIP()">Activar por $14.900 COP</button>
+                    </div>`;
+            } else {
+                if (vista === 'historicos') {
+                    contenedor.innerHTML = `<h2>Banco de Históricos VIP 📁</h2><div class="grid"><div class="card" style="border-top:4px solid var(--vip-gold);"><h3 style="margin-top:0;">Parcial Final 2025-II</h3><p>Cálculo Integral - Dr. García</p><button class="btn-action" style="background:var(--vip-gold); color:#1e293b;" onclick="alert('Descargando...')">Descargar PDF</button></div></div>`;
+                } else {
+                    contenedor.innerHTML = `<h2>Insights del Profesor 📊</h2><div class="card" style="border-top:4px solid var(--vip-gold);"><h3 style="color:#d97706; margin-top:0;">Dr. García (Matemáticas)</h3><p><strong>Aprobación:</strong> Reprueba el 42%.</p><p><strong>Patrón de Evaluación:</strong> El 70% de las preguntas salen del libro guía Larson.</p></div>`;
+                }
+            }
+        }
+
+        function agregarFilaActividad() {
+            const div = document.createElement('div');
+            div.style = "display:flex; gap:10px; margin-bottom:5px;";
+            div.innerHTML = `<input type="text" placeholder="Actividad" class="input-calc fut-nombre" style="flex:2;"><input type="number" placeholder="%" class="input-calc fut-porc" style="flex:1;">`;
+            document.getElementById('contenedor-actividades-futuras').appendChild(div);
+        }
+
+        function crearPlanSeguimiento() {
+            const nombre = document.getElementById('calc-nombre').value;
+            if(!nombre) return alert("Completa los datos iniciales.");
+            registrarClickAnalytics("Creado Plan Notas", { materia: nombre });
+            alert("Materia registrada con éxito.");
+            cambiarVista('inicio');
+        }
+
+        function renderMateriasSeguimiento() {
+            const contenedor = document.getElementById('lista-materias-seguimiento');
+            if(contenedor) contenedor.innerHTML = '<p style="color:#94a3b8; font-size:14px;">No estás monitoreando ninguna materia en esta simulación.</p>';
+        }
+
+        function cerrarSesion() { window.location.href = 'login.html'; }
+        function toggleChatbot() { const win = document.getElementById('boxChatbot'); if(win) win.style.display = (win.style.display === 'flex') ? 'none' : 'flex'; }
+        
+        async function enviarMensajeServidor() {
+            const input = document.getElementById('inputTextoChat');
+            if(!input || !input.value.trim()) return;
+            const boxMsg = document.getElementById('cuerpoMensajesChat');
+            if(boxMsg) {
+                boxMsg.innerHTML += `<div class="chat-msg user">${input.value}</div>`;
+                boxMsg.scrollTop = boxMsg.scrollHeight;
+            }
+            input.value = '';
+        }
+
+        // Ejecutar al cargar la página de forma limpia
+        window.addEventListener('DOMContentLoaded', () => {
+            if (esVIP) ajustarInterfazVIP();
+            cargarApuntesComunidad(); // Carga inicial
+            registrarClickAnalytics("Sesión Iniciada Estudiante");
+        });
+    </script>
+</body>
+</html>

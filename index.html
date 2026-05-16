@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notely - Tu Ecosistema de Aprendizaje</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+    
+    .hero {
+      background: white;
+      padding: 50px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 90%;
+    }
+
+    h1 { color: #2c3e50; font-size: 3em; margin-bottom: 10px; }
+    h1 span { color: #FF9800; }
+    
+    p { color: #7f8c8d; font-size: 1.2em; margin-bottom: 30px; line-height: 1.5; }
+
+    .btn-login {
+      background: #3498db;
+      color: white;
+      text-decoration: none;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-size: 1.2em;
+      font-weight: bold;
+      transition: background 0.3s;
+      display: inline-block;
+    }
+
+    .btn-login:hover {
+      background: #2980b9;
+    }
+
+    .features {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .feature-tag {
+      background: #ebf5fb;
+      color: #3498db;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.9em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <h1>Note<span>ly</span> 📚</h1>
+    <p>La plataforma donde los estudiantes conectan, los mentores comparten su conocimiento y los docentes avalan el aprendizaje.</p>
+    
+    <a href="login.html" class="btn-login">Iniciar Sesión</a>
+
+    <div class="features">
+      <span class="feature-tag">👨‍🎓 Estudiantes</span>
+      <span class="feature-tag">🦸‍♂️ Mentores</span>
+      <span class="feature-tag">👨‍🏫 Docentes</span>
+    </div>
+  </div>
+
+  <script>
+    // MAGIA DE ENRUTAMIENTO INTELIGENTE
+    // Apenas carga la página, revisamos si ya hay alguien logueado.
+    const rolActual = localStorage.getItem('userRole');
+    
+    if (rolActual === 'estudiante') {
+      window.location.href = 'estudiante.html';
+    } else if (rolActual === 'mentor') {
+      window.location.href = 'mentor.html';
+    } else if (rolActual === 'docente') {
+      window.location.href = 'docente.html';
+    }
+    // Si no hay nadie logueado (rolActual es null), se queda en esta pantalla mostrando el botón.
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notely - Iniciar Sesión</title>
+  <style>
+    .logo-login {
+        width: 80px; /* Ajusta este número si lo ves muy grande o pequeño */
+        height: auto;
+        margin-bottom: 15px;
+    }
+    /* Fondo con degradado sutil */
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* La caja blanca del login */
+    div {
+        background: #ffffff;
+        padding: 40px 30px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+    }
+
+    h2 {
+        margin: 0 0 10px;
+        color: #1f2937;
+        font-size: 24px;
+    }
+
+    p {
+        color: #6b7280;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    /* Diseño de las cajas de texto */
+    input {
+        width: 100%;
+        padding: 14px;
+        margin-bottom: 15px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 14px;
+        background-color: #f9fafb;
+        transition: all 0.3s ease;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #f59e0b; /* Naranja Notely */
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+    }
+
+    /* Botón moderno con degradado */
+    button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(245, 158, 11, 0.3);
+    }
+</style>
+</head>
+<body>
+    
+   <div class="login-card">
+        <img src="notely.jpg" alt="Logo Notely" class="logo-login">
+    <h2>Bienvenido a Notely 📚</h2>
+    <p>Ingresa tus datos para continuar</p>
+    
+    <input type="text" id="username" placeholder="Usuario (ej. estudiante, mentor)">
+    <input type="password" id="password" placeholder="Contraseña (1234)">
+    
+    <button onclick="iniciarSesion()">Entrar</button>
+    <p id="error-message" class="error-msg">Usuario o contraseña incorrectos</p>
+  </div>
+
+  <script>
+    function iniciarSesion() {
+      const user = document.getElementById('username').value.toLowerCase();
+      const pass = document.getElementById('password').value;
+      const errorMsg = document.getElementById('error-message');
+
+      // Base de datos simulada para el MVP
+      if (user === 'estudiante' && pass === '1234') {
+        localStorage.setItem('userRole', 'estudiante');
+        window.location.href = 'estudiante.html'; // Redirige a la vista de estudiante
+      } 
+      else if (user === 'mentor' && pass === '1234') {
+        localStorage.setItem('userRole', 'mentor');
+        window.location.href = 'mentor.html'; // Redirige a la vista de mentor
+      } 
+      else if (user === 'docente' && pass === '1234') {
+        localStorage.setItem('userRole', 'docente');
+        window.location.href = 'docente.html'; // Redirige a la vista de docente
+      } 
+      else {
+        errorMsg.style.display = 'block'; // Muestra error si los datos no coinciden
+      }
+    }
+  </script>
+
+</body>
+</html>
